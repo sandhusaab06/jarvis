@@ -3,7 +3,7 @@
 Every agent reads this file. Write in plain English. If you change something here, tell the Coordinator "rules updated" and it will confirm what changed before anything uses it.
 
 ## Account
-- Broker platform: MetaTrader 5 (brokers: STARTRADER and FxPro; pick ONE for the bot's demo account)
+- Broker platform: MetaTrader 5 (bot uses ONE demo account: FxPro)
 - Mode: PAPER (demo account). Stays PAPER until I type "go live".
 - Account size: £50 GBP
 - Usual size: 0.01 lots (about £0.08 per pip on USD-quoted pairs; estimate, check with your broker)
@@ -20,12 +20,12 @@ Fill in at least one. Be exact: a bot can't read "it looks good".
 ### Setup 1: Volume profile
 - Direction: both
 - Chart: 5m and 15m
-- Tool: volume profile
-- Entry when: FILL IN (which level, e.g. POC / value area high / value area low, and what price must do there: touch, reject, break and retest)
-- Profile type: FILL IN (e.g. previous day, current session, fixed range)
-- Stop loss: max 12 pips (my choice C)
-- Take profit: FILL IN (at least 12 pips, so 1:1 or better)
-- Don't take it when: no filter (I trade all hours, including news)
+- Tool: volume profile, previous day's POC (the price where the most volume traded yesterday)
+- Entry when: price closes at least 3 pips through the POC (the break), later comes back to within 1 pip of it (the retest), and a candle closes back on the break side, away from the POC. Buy after a break up, sell after a break down.
+- One trade per break. If price closes back through the POC first, the break is cancelled.
+- Stop loss: 3 pips beyond the POC, max 12 pips (skip the trade if it would be wider)
+- Take profit: 2x the stop (24 pips on a full 12-pip stop)
+- Don't take it when: no filter (I trade all hours, including news). Scout labels alerts "NEWS IN 15 MIN" before high-impact news but doesn't block them.
 
 ## Shield limits (risk)
 - Every trade must have a stop loss. No stop, no trade.

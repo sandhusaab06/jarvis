@@ -1,0 +1,96 @@
+//@version=6
+// Scout + Lab: previous-day POC, break then retest. GBPUSD, 5m/15m.
+// Costs are an ESTIMATE: 1 pip slippage on entries and stops, plus £0.05 per order.
+strategy("Scout POC break-retest", overlay = true, initial_capital = 50, currency = currency.GBP,
+     default_qty_type = strategy.fixed, default_qty_value = 1000, pyramiding = 0,
+     slippage = 10, commission_type = strategy.commission.cash_per_order, commission_value = 0.05)
+
+bucketPips  = input.float(1.0,  "Profile row size (pips)")
+breakPips   = input.float(3.0,  "Break: close this far past POC (pips)")
+touchPips   = input.float(1.0,  "Retest: within this of POC (pips)")
+stopBufPips = input.float(3.0,  "Stop beyond POC (pips)")
+maxStopPips = input.float(12.0, "Shield: max stop (pips)")
+rr          = input.float(2.0,  "Take profit (x stop)")
+maxLossDay  = input.int(2,      "Shield: max losses per day")
+
+pip    = syminfo.mintick * 10
+bucket = bucketPips * pip
+
+var map<int, float> vol = map.new<int, float>()
+var float poc       = na
+var bool  brokeUp   = false
+var bool  brokeDn   = false
+var int   lossesDay = 0
+var int   seen      = 0
+
+newDay = timeframe.change("D")
+if newDay
+    if vol.size() > 0
+        float best    = -1.0
+        int   bestKey = 0
+        for k in vol.keys()
+            float v = vol.get(k)
+            if v > best
+                best    := v
+                bestKey := k
+        poc := (bestKey + 0.5) * bucket
+    vol.clear()
+    brokeUp   := false
+    brokeDn   := false
+    lossesDay := 0
+
+// Build today's profile (becomes tomorrow's POC)
+int lo = int(math.floor(low / bucket))
+int hi = int(math.floor(high / bucket))
+int n  = math.min(hi - lo + 1, 500)
+float share = nz(volume) / n
+for k = lo to lo + n - 1
+    vol.put(k, (vol.contains(k) ? vol.get(k) : 0.0) + share)
+
+// Shield: count today's losses
+if strategy.closedtrades > seen
+    for i = seen to strategy.closedtrades - 1
+        if strategy.closedtrades.profit(i) < 0
+            lossesDay += 1
+    seen := strategy.closedtrades
+shieldOk = lossesDay < maxLossDay and strategy.position_size == 0
+
+bool longSig  = false
+bool shortSig = false
+if not na(poc)
+    // Retest after a break, candle closes away from POC
+    longSig  := brokeUp and low <= poc + touchPips * pip and close > poc and close > open
+    shortSig := brokeDn and high >= poc - touchPips * pip and close < poc and close < open
+    // Failed break: closed back through POC
+    if brokeUp and close < poc
+        brokeUp := false
+    if brokeDn and close > poc
+        brokeDn := false
+    // New break
+    if close > poc + breakPips * pip
+        brokeUp := true
+        brokeDn := false
+    if close < poc - breakPips * pip
+        brokeDn := true
+        brokeUp := false
+
+longStop  = poc - stopBufPips * pip
+shortStop = poc + stopBufPips * pip
+longDist  = close - longStop
+shortDist = shortStop - close
+
+if longSig
+    brokeUp := false
+    if shieldOk and longDist > 0 and longDist <= maxStopPips * pip
+        strategy.entry("Long", strategy.long)
+        strategy.exit("Long exit", "Long", stop = longStop, limit = close + rr * longDist)
+        alert("SETUP: " + syminfo.ticker + " " + timeframe.period + "m BUY | POC retest | entry ~" + str.tostring(close, format.mintick) + " stop " + str.tostring(longStop, format.mintick) + " (" + str.tostring(longDist / pip, "#.#") + " pips) target " + str.tostring(close + rr * longDist, format.mintick) + " | PAPER ONLY", alert.freq_once_per_bar_close)
+
+if shortSig
+    brokeDn := false
+    if shieldOk and shortDist > 0 and shortDist <= maxStopPips * pip
+        strategy.entry("Short", strategy.short)
+        strategy.exit("Short exit", "Short", stop = shortStop, limit = close - rr * shortDist)
+        alert("SETUP: " + syminfo.ticker + " " + timeframe.period + "m SELL | POC retest | entry ~" + str.tostring(close, format.mintick) + " stop " + str.tostring(shortStop, format.mintick) + " (" + str.tostring(shortDist / pip, "#.#") + " pips) target " + str.tostring(close - rr * shortDist, format.mintick) + " | PAPER ONLY", alert.freq_once_per_bar_close)
+
+plot(poc, "Previous-day POC", color = color.orange, linewidth = 2, style = plot.style_linebr)
