@@ -9,25 +9,27 @@ Every agent reads this file. Write in plain English. If you change something her
 - Usual size: 0.01 lots (about £0.08 per pip on USD-quoted pairs; estimate, check with your broker)
 
 ## Markets
-- Market: forex, during market hours (Sunday ~22:00 to Friday ~22:00 UK time)
-- Pairs I watch: FILL IN (example: EUR/USD, GBP/USD)
+- Markets: gold, US tech index and forex, during market hours (roughly Sunday 23:00 to Friday 22:00 UK time; gold and NASDAQ have a short daily break)
+- Symbols I watch: XAUUSD (gold), NASDAQ 100 (NAS100/US100/USTEC, the name depends on your broker), GBPUSD
 - Timeframes: 5-minute and 15-minute
-- Sessions I trade: FILL IN (example: London 08:00-11:00, New York 13:30-16:30 UK time)
+- Sessions I trade: any time the market is open (no time or news filter)
 
 ## My setups (Scout only flags these, nothing else)
 Fill in at least one. Be exact: a bot can't read "it looks good".
 
-### Setup 1: FILL IN NAME
-- Direction: buy / sell / both
-- Chart: 5m or 15m
-- Entry when: FILL IN (example: price pulls back to the 20 EMA on 15m, and RSI(14) is above 50 for buys / below 50 for sells)
-- Stop loss: FILL IN (example: 2 pips beyond the last swing low/high)
-- Take profit: FILL IN (example: 2 times the stop distance)
-- Don't take it when: FILL IN (example: within 30 minutes of high-impact news, spread wider than 2 pips)
+### Setup 1: Volume profile
+- Direction: both
+- Chart: 5m and 15m
+- Tool: volume profile
+- Entry when: FILL IN (which level, e.g. POC / value area high / value area low, and what price must do there: touch, reject, break and retest)
+- Profile type: FILL IN (e.g. previous day, current session, fixed range)
+- Stop loss: usually 50 pips (DECISION NEEDED: see Shield limits)
+- Take profit: usually 50 pips (1:1)
+- Don't take it when: no filter (I trade all hours, including news)
 
 ## Shield limits (risk)
 - Every trade must have a stop loss. No stop, no trade.
-- Max stop distance: 12 pips at 0.01 lots (about £1, 2% of the account)
+- Max stop distance: DECISION NEEDED. A 50-pip stop at 0.01 lots on GBPUSD risks about £3.90 (about 8% of £50). Gold and NASDAQ depend on the broker's contract size.
 - Max open trades at once: 1
 - Daily stop: halt for the rest of the day after 2 losses OR -£3 (-6%), whichever comes first
 - Losing streak: halt after 3 losses in a row, until I say "resume"
