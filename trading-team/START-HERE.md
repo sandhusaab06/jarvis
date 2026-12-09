@@ -87,3 +87,11 @@ Results for each test get written here as they're run. None have been run yet, b
 6. **Account too small for the stop.** One loss is 2-3% of £50. *Fix:* 12-pip max stop, 2-loss daily halt, or a broker that allows smaller sizes.
 7. **Tech failure** (TradingView alert missed, MT5 disconnect). *Fix:* the stale-feed rule, the stop is always attached to the order at the broker, and nothing trades automatically yet.
 8. **Expecting income from £50.** Even a great month is a few pounds. *Fix:* treat the first months as proving the strategy, and only add money after paper and small live results both hold.
+
+## Stop size vs. how much each market moves (TradingView data, 9 Dec 2026)
+Average size of one candle (ATR, 14 candles). This is a snapshot that changes with volatility.
+| Market | 5-minute candle | 15-minute candle | What a 12-pip stop means |
+|---|---|---|---|
+| GBPUSD | about 6 pips | about 13 pips | Workable. About 2 candles on 5m, about 1 candle on 15m. Risk about £0.95 at 0.01 lots |
+| XAUUSD | about $13 | about $22.50 | Doesn't fit £50. A $1.20 stop gets hit by noise, and a $12 stop at 0.01 lots (1 oz) risks about £9 (18%). Paper only |
+| NASDAQ | not checked | not checked | Depends on the broker's contract. Paper only until checked |
