@@ -3,7 +3,7 @@
 Every agent reads this file. Write in plain English. If you change something here, tell the Coordinator "rules updated" and it will confirm what changed before anything uses it.
 
 ## Account
-- Broker platform: MetaTrader 5 (broker name: FILL IN)
+- Broker platform: MetaTrader 5 (brokers: STARTRADER and FxPro; pick ONE for the bot's demo account)
 - Mode: PAPER (demo account). Stays PAPER until I type "go live".
 - Account size: £50 GBP
 - Usual size: 0.01 lots (about £0.08 per pip on USD-quoted pairs; estimate, check with your broker)
@@ -23,13 +23,14 @@ Fill in at least one. Be exact: a bot can't read "it looks good".
 - Tool: volume profile
 - Entry when: FILL IN (which level, e.g. POC / value area high / value area low, and what price must do there: touch, reject, break and retest)
 - Profile type: FILL IN (e.g. previous day, current session, fixed range)
-- Stop loss: usually 50 pips (DECISION NEEDED: see Shield limits)
-- Take profit: usually 50 pips (1:1)
+- Stop loss: max 12 pips (my choice C)
+- Take profit: FILL IN (at least 12 pips, so 1:1 or better)
 - Don't take it when: no filter (I trade all hours, including news)
 
 ## Shield limits (risk)
 - Every trade must have a stop loss. No stop, no trade.
-- Max stop distance: DECISION NEEDED. A 50-pip stop at 0.01 lots on GBPUSD risks about £3.90 (about 8% of £50). Gold and NASDAQ depend on the broker's contract size.
+- Max stop distance: 12 pips at 0.01 lots on GBPUSD (about £0.95, about 2% of £50)
+- Gold and NASDAQ: paper only until a stop on them can be kept to about £1 (see START-HERE.md)
 - Max open trades at once: 1
 - Daily stop: halt for the rest of the day after 2 losses OR -£3 (-6%), whichever comes first
 - Losing streak: halt after 3 losses in a row, until I say "resume"
